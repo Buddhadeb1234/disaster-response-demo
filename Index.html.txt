@@ -1,0 +1,72 @@
+Index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Disaster Response System Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f4f7fa;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      margin: 0;
+    }
+    video {
+      margin-top: 20px;
+      width: 90%;
+      max-width: 600px;
+      border: 3px solid #333;
+      border-radius: 10px;
+    }
+    #status {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚨 Disaster Response Demo</h1>
+  <video id="camera" autoplay playsinline></video>
+  <p id="status">🎤 Say "help" or "bachao" to trigger an alert!</p>
+
+  <script>
+    // 📷 Camera access
+    const video = document.getElementById('camera');
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => { alert("Camera access denied: " + err); });
+    }
+
+    // 🎤 Voice detection
+    const statusEl = document.getElementById('status');
+    if ('webkitSpeechRecognition' in window) {
+      const recognition = new webkitSpeechRecognition();
+      recognition.continuous = true;
+      recognition.lang = 'en-IN'; // Works for English & Hindi
+      recognition.onresult = event => {
+        const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
+        console.log("Heard:", transcript);
+        if (transcript.includes("help") || transcript.includes("bachao")) {
+          statusEl.innerText = "🚨 ALERT TRIGGERED!";
+          statusEl.style.color = "red";
+          document.body.style.background = "#ffcccc";
+        }
+      };
+      recognition.onerror = err => console.error(err);
+      recognition.start();
+    } else {
+      statusEl.innerText = "❌ Speech Recognition not supported in this browser.";
+    }
+  </script>
+</body>
+</html>
